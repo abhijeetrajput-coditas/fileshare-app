@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'>
+  <title>FileShare App</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px;
+           margin: 80px auto; text-align: center; background: #f8fafc; }
+    h2 { color: #1e40af; }
+    .box { background: white; padding: 40px; border-radius: 12px;
+           box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    input { margin: 20px 0; }
+    button { padding: 12px 28px; background: #ea580c; border: none;
+             color: white; border-radius: 6px; cursor: pointer;
+             font-size: 16px; }
+    button:hover { background: #c2410c; }
+    #status { margin-top: 20px; color: #166534; font-weight: bold; }
+    #error { margin-top: 20px; color: #991b1b; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class='box'>
+    <h2>📁 FileShare App</h2>
+    <p>Select a file and click upload</p>
+    <input type='file' id='fileInput' />
+    <br/>
+    <button onclick='uploadFile()'>Upload File</button>
+    <p id='status'></p>
+    <p id='error'></p>
+  </div>
+  <script>
+    const BACKEND = 'http://<YOUR-ALB-DNS-NAME>';
+    async function uploadFile() {
+      const file = document.getElementById('fileInput').files[0];
+      if (!file) { alert('Select a file first'); return; }
+      document.getElementById('status').innerText = 'Uploading...';
+      document.getElementById('error').innerText = '';
+      try {
+        const form = new FormData();
+        form.append('file', file);
+        const res = await fetch(${BACKEND}/upload,
+          { method: 'POST', body: form });
+        const data = await res.json();
+        document.getElementById('status').innerText = data.message;
+      } catch(e) {
+        document.getElementById('error').innerText = 'Error: ' + e.message;
+      }
+    }
+  </script>
+</body>
