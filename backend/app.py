@@ -2,7 +2,7 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 import boto3, os
 
-app = Flask(name)
+app = Flask(__name__)
 CORS(app)
 
 s3 = boto3.client('s3', region_name='ap-south-1')
@@ -18,5 +18,5 @@ def upload():
     s3.upload_fileobj(file, BUCKET, file.filename)
     return jsonify({'message': f'{file.filename} uploaded successfully'})
 
-if name == 'main':
+if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
